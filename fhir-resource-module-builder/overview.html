@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>fhir-resource-module-builder — Agent Overview</title>
+<style>
+  :root{--ink:#1D2233;--ink2:#3A4152;--muted:#5A6376;--faint:#94A0B5;--line:#DEE2EC;--bg:#FAF8F5;--white:#fff;--accent:#7B9885;--accent-d:#4F6A5A;--accent-l:#EDF3EF;--green:#107E3E;--green-l:#F1FBF0;--amber:#B7791F;--red:#BB0000;--hdr1:#2C352F;--hdr2:#4F6A5A;--eye-bg:rgba(123,152,133,.30);--eye-bd:rgba(123,152,133,.55);--eye-fg:#CFE0D5;--mono:"Consolas","Lucida Console",monospace;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--radius:8px;--shadow:0 1px 4px rgba(0,0,0,.07);}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);color:var(--ink);background:var(--bg);font-size:14px;line-height:1.65}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+  a{color:var(--accent);text-decoration:none}
+  code{font-family:var(--mono);font-size:.88em;background:#EEF0F4;border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+  .shell{background:var(--ink);height:44px;display:flex;align-items:center;gap:14px;padding:0 32px;position:sticky;top:0;z-index:50}
+  .shell .mk{background:var(--accent);color:#fff;font-weight:700;font-size:12px;padding:3px 7px;border-radius:3px}
+  .shell .sub{color:#fff;font-size:13px;font-weight:600}
+  .shell .nm{color:rgba(255,255,255,.65);font-family:var(--mono);font-size:12px}
+  .shell nav{margin-left:auto;display:flex;gap:20px}
+  .shell nav a{color:rgba(255,255,255,.6);font-size:12px}
+  .shell nav a:hover{color:#fff}
+  header{background:linear-gradient(135deg,var(--hdr1),var(--hdr2));color:#fff;padding:44px 0 40px}
+  .eyebrow{display:inline-block;background:var(--eye-bg);border:1px solid var(--eye-bd);color:var(--eye-fg);font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:16px}
+  header h1{font-size:32px;letter-spacing:-.5px;margin-bottom:10px;font-family:var(--mono)}
+  header p{color:rgba(255,255,255,.75);max-width:720px;font-size:16px}
+  .badges{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+  .badge{font-size:12px;font-weight:600;padding:5px 12px;border-radius:20px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff}
+  .badge.good{background:rgba(63,185,80,.2);border-color:rgba(63,185,80,.45);color:#8CE99A}
+  section{padding:44px 0;border-top:1px solid var(--line)}
+  .lbl{font-size:10px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:var(--faint);display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .lbl .step{background:var(--accent);color:#fff;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+  .lbl::after{content:"";flex:1;height:1px;background:var(--line)}
+  h2{font-size:21px;margin-bottom:8px}
+  .sec-intro{color:var(--muted);max-width:760px;margin-bottom:22px}
+  .figure{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  .figure svg{display:block;width:100%;height:auto}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .card h3{font-size:14px;margin-bottom:8px}.card p,.card li{color:var(--muted);font-size:13.5px}
+  ul.tight{list-style:none}ul.tight li{padding:5px 0 5px 20px;position:relative;border-bottom:1px solid var(--line)}
+  ul.tight li:last-child{border-bottom:none}ul.tight li::before{content:"▸";position:absolute;left:0;color:var(--accent)}
+  .footer{color:var(--faint);font-size:12px;text-align:center;padding:32px 0;border-top:1px solid var(--line)}
+  .statbar{display:flex;gap:12px;flex-wrap:wrap}
+  .stat{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow);min-width:104px}
+  .stat .sv{font-size:22px;font-weight:700;color:var(--accent-d);font-family:var(--mono)}
+  .stat .sl{font-size:10.5px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.5px}
+  .rcs{display:flex;flex-wrap:wrap;gap:6px}
+  .rc{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;background:var(--green-l);border:1px solid #B7E4C7;color:#0B6E3B;border-radius:14px;padding:3px 9px}
+  .rc b{font-weight:700;opacity:.7}
+  .rc-low{background:#FBF3E2;border-color:#EBD9A8;color:#8A6D1F}
+  .rc-red{background:#FCEDED;border-color:#F0C4C4;color:#A32C2C}
+  .rc-na{background:#F0F1F4;border-color:#DEE2EC;color:#94A0B5}
+  pre.code{background:#0f1320;color:#D7DCE8;font-family:var(--mono);font-size:11.5px;line-height:1.5;padding:14px;border-radius:8px;overflow:auto;max-height:300px;white-space:pre-wrap;margin-top:4px}
+  @media(max-width:820px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <span class="mk">◇ SL</span><span class="sub">Agent Package</span>
+  <span class="nm">fhir-resource-module-builder</span>
+  <nav>
+    <a href="#casestudy">Case study</a><a href="#usage">Use it</a>
+    <a href="#process">Process</a><a href="#output">Output</a>
+    <a href="#definition">Anatomy</a>
+  </nav>
+</div>
+<header><div class="wrap">
+  <span class="eyebrow">Claude Code Subagent · Distilled Agent Package</span>
+  <h1>fhir-resource-module-builder</h1>
+  <p>Builds one complete resource module — model, schemas, service, router — for a uniform-contract API (e.g., a FHIR/clinical data hub), by mirroring a fixed golden reference module and applying the target resource's field spec.</p>
+  <div class="badges">
+      <span class="badge">Distilled · not yet held-out validated</span>
+      <span class="badge">Distilled from 15 runs · 8.73</span>
+      <span class="badge">tools: Read · Write</span>
+  </div>
+</div></header>
+
+<section id="casestudy"><div class="wrap">
+  <div class="lbl">Case study · how this agent was born</div>
+  <h2>15 resource-module builds became this agent</h2>
+  <p class="sec-intro">We forged Project Nexus — a FHIR-style clinical data platform in FastAPI — as a stress test for the capture → grade → distill loop. Rather than hand-write 15 resource modules, Claude Code fanned out 15 subagents, each building one resource against a single golden reference (the Observation module). Stream Listener captured all 15 as they ran, graded them on the value rubric, and distilled the method the top scorers shared into the agent on this page.</p>
+  <div class="statbar">
+    <div class="stat"><div class="sv">15</div><div class="sl">subagents</div></div>
+    <div class="stat"><div class="sv">15/15</div><div class="sl">delivered</div></div>
+    <div class="stat"><div class="sv">8.73</div><div class="sl">mean value /10</div></div>
+    <div class="stat"><div class="sv">1</div><div class="sl">golden reference</div></div>
+    <div class="stat"><div class="sv">~21.6s</div><div class="sl">avg / agent</div></div>
+  </div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="card"><h3>The fan-out — 15 FHIR resource modules, one golden reference (<code>Observation</code>)</h3>
+      <div class="rcs"><span class="rc" title="value 9/10">Patient<b>9</b></span><span class="rc" title="value 9/10">Practitioner<b>9</b></span><span class="rc" title="value 9/10">Organization<b>9</b></span><span class="rc" title="value 9/10">Encounter<b>9</b></span><span class="rc" title="value 9/10">Condition<b>9</b></span><span class="rc" title="value 9/10">MedicationRequest<b>9</b></span><span class="rc" title="value 9/10">AllergyIntolerance<b>9</b></span><span class="rc" title="value 9/10">DiagnosticReport<b>9</b></span><span class="rc" title="value 9/10">CarePlan<b>9</b></span><span class="rc" title="value 9/10">Goal<b>9</b></span><span class="rc" title="value 9/10">FamilyMemberHistory<b>9</b></span><span class="rc rc-low" title="value 8/10">Immunization<b>8</b></span><span class="rc rc-low" title="value 8/10">Procedure<b>8</b></span><span class="rc rc-low" title="value 8/10">Consent<b>8</b></span><span class="rc rc-low" title="value 8/10">Device<b>8</b></span></div>
+      <p style="margin-top:12px">Each subagent mirrored the single <code>Observation</code> reference and wrote its own directory — no shared-file conflicts, fully parallel.
+      <span style="white-space:nowrap"><span class="rc" style="pointer-events:none;padding:1px 6px">9+</span> <span class="rc rc-low" style="pointer-events:none;padding:1px 6px">7–8</span> <span class="rc rc-red" style="pointer-events:none;padding:1px 6px">≤6</span> value grade.</span></p>
+    </div>
+    <div class="card"><h3>The distillation</h3>
+      <p>The top-scoring runs shared one invariant procedure — that invariant <strong>is</strong> the 8-step method below. This agent replays the proven method against any new input.</p>
+      <p style="margin-top:12px;color:var(--faint);font-size:12px">Stats read live from <code>data/stream.db</code> · claude-opus-4-8 · captured &amp; graded by Stream Listener.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="usage"><div class="wrap">
+  <div class="lbl">Use it in Claude Code</div>
+  <h2>Invoke it, then watch it land</h2>
+  <p class="sec-intro">The agent is portable: install the <code>.md</code>, delegate with a filled task, and every run shows up in the Stream Listener dashboard to be graded — closing the same loop that produced it.</p>
+  <div class="grid2">
+    <div class="card"><h3>1 · The task message <span style="color:var(--faint);font-weight:400">(real, from the Patient run)</span></h3>
+      <pre class="code">Generate ONE resource module for a FastAPI healthcare API (Project Nexus).
+Shared core infra exists at app/core/ and a fully-worked reference resource
+exists at app/resources/observation/.
+
+FIRST read these to learn the EXACT pattern:
+  app/resources/observation/{model,schemas,router}.py
+  app/core/{base_model,base_service,schema_base}.py
+
+Then create these files under app/resources/patient/ for the **Patient**
+resource (ClassName=Patient, table="patient", url name="Patient"):
+  __init__.py  — empty
+  model.py     — class Patient(AuditMixin, Base); columns: identifier,
+                 family_name, given_name, gender(enum male|female|other|
+                 unknown), birth_date, deceased, phone, email, …
+  schemas.py   — Pydantic v2 Create/Update/Read (Update excludes immutable
+                 keys; Read extends ReadBase)
+  service.py   — CRUD + tenant scoping + business rules
+  router.py    — the 5 endpoints via the shared builder, name = "Patient"
+
+Match the observation reference EXACTLY. Do not invent fields; follow the spec.</pre></div>
+    <div class="card"><h3>2 · Invoke &amp; observe</h3>
+      <ul class="tight">
+        <li>Install: <code>cp fhir-resource-module-builder.md ~/.claude/agents/</code></li>
+        <li>In a session: <em>"use the fhir-resource-module-builder to build the Patient resource, mirroring app/resources/observation/"</em></li>
+        <li>Fan out: one call per input — they run in parallel</li>
+        <li>Each subagent appears live in the dashboard; grade it to feed the next distillation</li>
+      </ul></div>
+  </div>
+</div></section>
+<section id="lifecycle"><div class="wrap">
+  <div class="lbl">Reference · how the agent file works</div>
+  <h2>Agent lifecycle at a glance</h2>
+  <p class="sec-intro">The mechanism behind every distilled agent — Six stages take this agent from a Markdown file on disk to a returned result.
+  Each is detailed in its own section below.</p>
+  <div class="figure"><svg viewBox="0 0 1000 130" role="img" aria-label="Lifecycle pipeline">
+    <defs><marker id="ar" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#94A0B5"/></marker></defs>
+    <rect x="6" y="34" width="150" height="52" rx="9" fill="var(--accent-l)" stroke="var(--accent)"/><text x="81" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent-d)">1 · NAME</text><text x="81" y="74" text-anchor="middle" font-size="10.5" fill="#5A6376">identity</text>
+    <rect x="177" y="34" width="150" height="52" rx="9" fill="#fff" stroke="#DEE2EC"/><text x="252" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#1D2233">2 · REGISTER</text><text x="252" y="74" text-anchor="middle" font-size="10.5" fill="#5A6376">→ agent registry</text>
+    <rect x="348" y="34" width="150" height="52" rx="9" fill="#fff" stroke="#DEE2EC"/><text x="423" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#1D2233">3 · DEFINITION</text><text x="423" y="74" text-anchor="middle" font-size="10.5" fill="#5A6376">frontmatter + prompt</text>
+    <rect x="519" y="34" width="150" height="52" rx="9" fill="#fff" stroke="#DEE2EC"/><text x="594" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#1D2233">4 · INPUT</text><text x="594" y="74" text-anchor="middle" font-size="10.5" fill="#5A6376">what you provide</text>
+    <rect x="690" y="34" width="150" height="52" rx="9" fill="#fff" stroke="#DEE2EC"/><text x="765" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#1D2233">5 · PROCESS</text><text x="765" y="74" text-anchor="middle" font-size="10.5" fill="#5A6376">8-step method</text>
+    <rect x="861" y="34" width="133" height="52" rx="9" fill="#F1FBF0" stroke="#107E3E"/><text x="927" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#107E3E">6 · OUTPUT</text><text x="927" y="74" text-anchor="middle" font-size="10.5" fill="#5A6376">the deliverable</text>
+    <line x1="158" y1="60" x2="175" y2="60" stroke="#94A0B5" marker-end="url(#ar)"/><line x1="329" y1="60" x2="346" y2="60" stroke="#94A0B5" marker-end="url(#ar)"/><line x1="500" y1="60" x2="517" y2="60" stroke="#94A0B5" marker-end="url(#ar)"/><line x1="671" y1="60" x2="688" y2="60" stroke="#94A0B5" marker-end="url(#ar)"/><line x1="842" y1="60" x2="859" y2="60" stroke="#94A0B5" marker-end="url(#ar)"/>
+    <text x="500" y="22" text-anchor="middle" font-size="11" fill="#94A0B5">authoring / install (once) &#160;&#160;→&#160;&#160; invocation (each run)</text>
+  </svg></div>
+</div></section>
+
+<section id="name"><div class="wrap">
+  <div class="lbl"><span class="step">1</span> Name &amp; identity</div>
+  <h2>How the agent is identified</h2>
+  <p class="sec-intro">Two frontmatter fields do the identity work: <code>name</code> is the registry
+  key and <code>@mention</code> handle; <code>description</code> is the "menu entry" the orchestrator
+  reads to decide when to delegate.</p>
+  <div class="grid2">
+    <div class="card"><h3><code>name</code> → the handle</h3><p>Kebab-case id → <code>@fhir-resource-module-builder</code> and the registry key. The file name matches it.</p></div>
+    <div class="card"><h3><code>description</code> → the trigger</h3><p>Generate one FastAPI resource module (SQLAlchemy model + Pydantic schemas + service + router) for a clinical/domain resource, mirroring a golden reference module exactly and conforming to a uniform A…</p></div>
+  </div>
+</div></section>
+
+<section id="register"><div class="wrap">
+  <div class="lbl"><span class="step">2</span> Registration</div>
+  <h2>From a file to a delegation target</h2>
+  <p class="sec-intro">Dropping the <code>.md</code> in an agents directory registers it as an
+  <strong>agent</strong> — an option on the one Task/Agent tool — not as its own tool. Claude Code
+  scans the directories at session start.</p>
+  <div class="figure"><svg viewBox="0 0 1000 220" role="img" aria-label="Registration flow">
+    <defs><marker id="ar2" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#94A0B5"/></marker></defs>
+    <rect x="20" y="70" width="200" height="80" rx="9" fill="#fff" stroke="var(--accent)"/><text x="120" y="104" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent-d)" font-family="var(--mono)">fhir-resource-module-builder.md</text><text x="120" y="124" text-anchor="middle" font-size="10.5" fill="#5A6376">the agent definition</text>
+    <line x1="222" y1="110" x2="270" y2="110" stroke="#94A0B5" marker-end="url(#ar2)"/><text x="246" y="100" text-anchor="middle" font-size="10" fill="#5A6376">copy</text>
+    <rect x="272" y="46" width="230" height="60" rx="9" fill="#F5F6F9" stroke="#DEE2EC"/><text x="387" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D2233">~/.claude/agents/</text><text x="387" y="88" text-anchor="middle" font-size="10.5" fill="#5A6376">user scope · all projects</text>
+    <rect x="272" y="116" width="230" height="60" rx="9" fill="#F5F6F9" stroke="#DEE2EC"/><text x="387" y="140" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D2233">&lt;project&gt;/.claude/agents/</text><text x="387" y="158" text-anchor="middle" font-size="10.5" fill="#5A6376">project scope · that repo</text>
+    <line x1="504" y1="110" x2="552" y2="110" stroke="#94A0B5" marker-end="url(#ar2)"/><text x="528" y="100" text-anchor="middle" font-size="10" fill="#5A6376">startup scan</text>
+    <rect x="554" y="70" width="180" height="80" rx="9" fill="var(--accent-l)" stroke="var(--accent)"/><text x="644" y="104" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-d)">Agent registry</text><text x="644" y="122" text-anchor="middle" font-size="10.5" fill="#5A6376">keyed by name + description</text>
+    <line x1="736" y1="110" x2="784" y2="110" stroke="#94A0B5" marker-end="url(#ar2)"/><text x="760" y="100" text-anchor="middle" font-size="10" fill="#5A6376">surfaced</text>
+    <rect x="786" y="70" width="194" height="80" rx="9" fill="#fff" stroke="#107E3E"/><text x="883" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#107E3E">Task / Agent tool</text><text x="883" y="118" text-anchor="middle" font-size="10.5" fill="#5A6376">@fhir-resource-module-builder</text><text x="883" y="134" text-anchor="middle" font-size="10.5" fill="#5A6376">as a subagent_type option</text>
+    <text x="500" y="205" text-anchor="middle" font-size="11.5" fill="#B7791F">▲ Registered as an AGENT (a delegation target) — not as its own tool. One tool (Task) · many agent options.</text>
+  </svg></div>
+</div></section>
+
+<section id="definition"><div class="wrap">
+  <div class="lbl"><span class="step">3</span> Definition</div>
+  <h2>Anatomy of the <code>.md</code></h2>
+  <p class="sec-intro">Only the frontmatter is parsed structurally. Everything after the closing
+  <code>---</code> boots as the subagent's system prompt.</p>
+  <div class="figure"><svg viewBox="0 0 1000 300" role="img" aria-label="File anatomy">
+    <defs><marker id="ard" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#94A0B5"/></marker></defs>
+    <rect x="60" y="20" width="600" height="260" rx="10" fill="#fff" stroke="#DEE2EC"/>
+    <rect x="60" y="20" width="600" height="120" rx="10" fill="var(--accent-l)"/><rect x="60" y="130" width="600" height="10" fill="var(--accent-l)"/>
+    <text x="80" y="44" font-size="11" font-weight="700" fill="var(--accent-d)" font-family="var(--mono)">--- (frontmatter · parsed)</text>
+    <text x="90" y="66" font-size="12.5" fill="#1D2233" font-family="var(--mono)">name: <tspan fill="var(--accent-d)">fhir-resource-module-builder</tspan></text>
+    <text x="90" y="86" font-size="12.5" fill="#1D2233" font-family="var(--mono)">description: <tspan fill="#5A6376">Generate one FastAPI resource module (S…</tspan></text>
+    <text x="90" y="106" font-size="12.5" fill="#1D2233" font-family="var(--mono)">tools: <tspan fill="var(--accent-d)">Read, Write</tspan></text>
+    <text x="90" y="126" font-size="12.5" fill="#1D2233" font-family="var(--mono)">model: <tspan fill="#5A6376">inherit</tspan></text>
+    <text x="80" y="164" font-size="11" font-weight="700" fill="#5A6376" font-family="var(--mono)">--- (body · the system prompt)</text>
+    <text x="90" y="186" font-size="12" fill="#3A4152" font-family="var(--mono)"># fhir-resource-module-builder</text>
+    <text x="90" y="206" font-size="12" fill="#5A6376" font-family="var(--mono)">## Method — the 8-step reusable procedure</text>
+    <text x="90" y="224" font-size="12" fill="#5A6376" font-family="var(--mono)">## Output contract — the deliverable shape</text>
+    <text x="90" y="242" font-size="12" fill="#5A6376" font-family="var(--mono)">## System prompt — with {slots} the caller fills</text>
+    <line x1="660" y1="80" x2="720" y2="80" stroke="var(--accent)" marker-end="url(#ard)"/>
+    <rect x="720" y="52" width="260" height="56" rx="8" fill="#fff" stroke="var(--accent)"/><text x="734" y="74" font-size="11.5" fill="var(--accent-d)" font-weight="700">Claude Code reads these 4 fields</text><text x="734" y="92" font-size="10.5" fill="#5A6376">identity · trigger · tool allowlist · model</text>
+    <line x1="660" y1="210" x2="720" y2="210" stroke="#94A0B5" marker-end="url(#ard)"/>
+    <rect x="720" y="182" width="260" height="70" rx="8" fill="#F5F6F9" stroke="#DEE2EC"/><text x="734" y="204" font-size="11.5" fill="#1D2233" font-weight="700">Boots as the system prompt</text><text x="734" y="222" font-size="10.5" fill="#5A6376">headings are for the model, not parsed.</text><text x="734" y="238" font-size="10.5" fill="#5A6376">{slots} = values the caller supplies.</text>
+  </svg></div>
+</div></section>
+
+<section id="input"><div class="wrap">
+  <div class="lbl"><span class="step">4</span> Input</div>
+  <h2>What you provide when you delegate</h2>
+  <p class="sec-intro">The input contract — supplied in the task message (the <code>{slots}</code>) —
+  converges into a single run.</p>
+  <div class="figure"><svg viewBox="0 0 1000 220" role="img" aria-label="Input contract">
+    <defs><marker id="ar3" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="var(--accent)"/></marker>
+    <marker id="ari" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#94A0B5"/></marker></defs>
+    <rect x="20" y="22" width="330" height="34" rx="17" fill="#fff" stroke="#DEE2EC"/><text x="38" y="44" font-size="11.5" fill="#1D2233">The resource name and its schema/field spec: columns, enu…</text><line x1="352" y1="39" x2="470" y2="110" stroke="var(--accent)" marker-end="url(#ar3)"/><rect x="20" y="64" width="330" height="34" rx="17" fill="#fff" stroke="#DEE2EC"/><text x="38" y="86" font-size="11.5" fill="#1D2233">The absolute path to the golden REFERENCE module to mirro…</text><line x1="352" y1="81" x2="470" y2="110" stroke="var(--accent)" marker-end="url(#ar3)"/><rect x="20" y="106" width="330" height="34" rx="17" fill="#fff" stroke="#DEE2EC"/><text x="38" y="128" font-size="11.5" fill="#1D2233">The uniform contract: standard audit columns (created_at/…</text><line x1="352" y1="123" x2="470" y2="110" stroke="var(--accent)" marker-end="url(#ar3)"/><rect x="20" y="148" width="330" height="34" rx="17" fill="#fff" stroke="#DEE2EC"/><text x="38" y="170" font-size="11.5" fill="#1D2233">The target output directory for this resource's module</text><line x1="352" y1="165" x2="470" y2="110" stroke="var(--accent)" marker-end="url(#ar3)"/>
+    <rect x="480" y="60" width="230" height="100" rx="12" fill="var(--accent-l)" stroke="var(--accent)"/>
+    <text x="595" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent-d)">fhir-resource-module-builder</text>
+    <text x="595" y="126" text-anchor="middle" font-size="11" fill="#5A6376">fill the {slots} in the task</text>
+    <line x1="712" y1="110" x2="770" y2="110" stroke="#94A0B5" marker-end="url(#ari)"/>
+    <rect x="772" y="80" width="208" height="60" rx="9" fill="#F5F6F9" stroke="#DEE2EC"/>
+    <text x="876" y="106" text-anchor="middle" font-size="12" fill="#1D2233" font-weight="700">→ the 8-step method</text>
+    <text x="876" y="124" text-anchor="middle" font-size="10.5" fill="#5A6376">see Process</text>
+  </svg></div>
+</div></section>
+
+<section id="process"><div class="wrap">
+  <div class="lbl"><span class="step">5</span> Process</div>
+  <h2>The 8-step method</h2>
+  <p class="sec-intro">The invariant procedure distilled from 15 high-scoring runs.</p>
+  <div class="figure"><svg viewBox="0 0 1000 536" role="img" aria-label="Method steps">
+    <defs><marker id="arp" markerWidth="8" markerHeight="8" refX="4" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#DEE2EC"/></marker></defs>
+    <circle cx="40" cy="34" r="15" fill="var(--accent)"/><text x="40" y="39" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">1</text><text x="66" y="39" font-size="12.5" fill="#1D2233">Read the golden reference module IN FULL — model.py, schemas.py, service.py, router.py — to…</text><line x1="40" y1="49" x2="40" y2="81" stroke="#DEE2EC" stroke-width="2" marker-end="url(#arp)"/><circle cx="40" cy="96" r="15" fill="var(--accent)"/><text x="40" y="101" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">2</text><text x="66" y="101" font-size="12.5" fill="#1D2233">Read this resource's spec: fields, enums, foreign keys, and business-logic constraints.</text><line x1="40" y1="111" x2="40" y2="143" stroke="#DEE2EC" stroke-width="2" marker-end="url(#arp)"/><circle cx="40" cy="158" r="15" fill="var(--accent)"/><text x="40" y="163" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">3</text><text x="66" y="163" font-size="12.5" fill="#1D2233">Create the module directory and an empty __init__.py.</text><line x1="40" y1="173" x2="40" y2="205" stroke="#DEE2EC" stroke-width="2" marker-end="url(#arp)"/><circle cx="40" cy="220" r="15" fill="var(--accent)"/><text x="40" y="225" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">4</text><text x="66" y="225" font-size="12.5" fill="#1D2233">Write model.py: the SQLAlchemy model (AuditMixin + Base), correct __tablename__, columns, e…</text><line x1="40" y1="235" x2="40" y2="267" stroke="#DEE2EC" stroke-width="2" marker-end="url(#arp)"/><circle cx="40" cy="282" r="15" fill="var(--accent)"/><text x="40" y="287" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">5</text><text x="66" y="287" font-size="12.5" fill="#1D2233">Write schemas.py: Pydantic v2 Create / Update / Read — Update excludes immutable keys (e.g.…</text><line x1="40" y1="297" x2="40" y2="329" stroke="#DEE2EC" stroke-width="2" marker-end="url(#arp)"/><circle cx="40" cy="344" r="15" fill="var(--accent)"/><text x="40" y="349" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">6</text><text x="66" y="349" font-size="12.5" fill="#1D2233">Write service.py: CRUD plus the spec's business-logic constraints (required-when rules, sta…</text><line x1="40" y1="359" x2="40" y2="391" stroke="#DEE2EC" stroke-width="2" marker-end="url(#arp)"/><circle cx="40" cy="406" r="15" fill="var(--accent)"/><text x="40" y="411" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">7</text><text x="66" y="411" font-size="12.5" fill="#1D2233">Write router.py: the 5 endpoints via the shared builder, name = the resource.</text><line x1="40" y1="421" x2="40" y2="453" stroke="#DEE2EC" stroke-width="2" marker-end="url(#arp)"/><circle cx="40" cy="468" r="15" fill="#107E3E"/><text x="40" y="473" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">8</text><text x="66" y="473" font-size="12.5" fill="#107E3E" font-weight="600">Match the reference EXACTLY — class name, table name, url/name, audit columns inherited fro…</text>
+  </svg></div>
+</div></section>
+
+<section id="output"><div class="wrap">
+  <div class="lbl"><span class="step">6</span> Output</div>
+  <h2>The deliverable</h2>
+  <p class="sec-intro">The output contract — the same shape every run, which is what makes results
+  comparable.</p>
+  <div class="figure"><svg viewBox="0 0 1000 260" role="img" aria-label="Output contract"><rect x="40" y="20" width="920" height="32" rx="6" fill="#F5F6F9" stroke="#DEE2EC"/><text x="56" y="41" font-size="12.5" fill="#1D2233">A complete resource module (5–6 files) under the target directory.</text><rect x="40" y="60" width="920" height="32" rx="6" fill="#F5F6F9" stroke="#DEE2EC"/><text x="56" y="81" font-size="12.5" fill="#1D2233">model / schemas / service / router mirror the reference module's structure and naming.</text><rect x="40" y="100" width="920" height="32" rx="6" fill="#F5F6F9" stroke="#DEE2EC"/><text x="56" y="121" font-size="12.5" fill="#1D2233">Correct columns, enums (exact values), and foreign keys per the spec.</text><rect x="40" y="140" width="920" height="32" rx="6" fill="#F5F6F9" stroke="#DEE2EC"/><text x="56" y="161" font-size="12.5" fill="#1D2233">Update schema excludes immutable fields; tenant/RBAC scoping enforced; mutating ops emit the audit event.</text><rect x="40" y="180" width="920" height="32" rx="6" fill="#F1FBF0" stroke="#107E3E"/><text x="56" y="201" font-size="12.5" fill="#107E3E">Consistent, spec-faithful naming throughout — drops into the resource registry with no edits.</text></svg></div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><h3>Provenance</h3><p>Distilled from 15 graded instances (mean value grade <strong>8.73</strong>) · 15/15 delivered · fan-out over one golden reference. <strong>Not yet held-out validated</strong> — validate before high-stakes use.</p></div>
+    <div class="card"><h3>Invoke it</h3><ul class="tight">
+      <li>Ensure it's in <code>~/.claude/agents/</code>, then open a session</li>
+      <li>Say: <em>"use the fhir-resource-module-builder on &lt;target&gt;"</em></li>
+      <li>Or let the orchestrator auto-select it by its <code>description</code></li>
+    </ul></div>
+  </div>
+</div></section>
+
+<div class="footer">fhir-resource-module-builder · distilled agent package · capture → grade → distill → package<br>
+Files: <code>fhir-resource-module-builder.md</code> · <code>overview.html</code> · <code>README.md</code></div>
+</body>
+</html>

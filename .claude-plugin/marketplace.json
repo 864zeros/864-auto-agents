@@ -1,0 +1,12 @@
+{
+  "name": "864zeros",
+  "owner": {
+    "name": "864zeros"
+  },
+  "plugins": [
+    {
+      "name": "fhir-resource-module-builder",
+      "source": "./fhir-resource-module-builder"
+    }
+  ]
+}

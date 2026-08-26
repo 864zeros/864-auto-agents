@@ -1,0 +1,10 @@
+{
+  "name": "fhir-resource-module-builder",
+  "description": "Distilled Claude Code agent: fhir-resource-module-builder",
+  "version": "1.0.0",
+  "author": {
+    "name": "864zeros"
+  },
+  "repository": "https://github.com/864zeros/864-auto-agents",
+  "license": "MIT"
+}
